@@ -33,7 +33,10 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
 
-      # The log cuts off long replies. Keep the full ones for human review.
+      - name: Print every reply for human review
+        if: always()
+        run: node scripts/print-results.js results.json
+
       - name: Upload full results
         if: always()
         uses: actions/upload-artifact@v4
