@@ -2,6 +2,11 @@ name: Promptfoo evaluation
 
 on:
   workflow_dispatch:
+    inputs:
+      repeat:
+        description: Times to run each test
+        type: number
+        default: 1
 
 permissions:
   contents: read
@@ -21,8 +26,20 @@ jobs:
         run: node --version
 
       - name: Run Promptfoo
-        run: npx promptfoo@0.124.1 eval --config promptfooconfig.yaml
+        run: npx promptfoo@0.124.1 eval --config promptfooconfig.yaml --repeat "$REPEAT" --output results.json
         env:
+          REPEAT: ${{ inputs.repeat }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
+
+      - name: Print every reply for human review
+        if: always()
+        run: node scripts/print-results.js results.json
+
+      - name: Upload full results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: results.json
